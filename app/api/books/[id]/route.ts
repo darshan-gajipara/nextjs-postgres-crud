@@ -1,16 +1,18 @@
 import { prisma } from "@/lib/prisma";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
-  const data = await req.json();
-  const book = await prisma.book.update({
-    where: { id: Number(params.id) },
-    data,
-  });
-  return NextResponse.json(book);
+export async function PUT(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+    const { id } = await context.params;
+    const data = await req.json();
+    const book = await prisma.book.update({
+        where: { id: Number(id) },
+        data,
+    });
+    return NextResponse.json(book);
 }
 
-export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  await prisma.book.delete({ where: { id: Number(params.id) } });
-  return NextResponse.json({ message: "Book deleted successfully" });
+export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+    const { id } = await context.params;
+    await prisma.book.delete({ where: { id: Number(id) } });
+    return NextResponse.json({ message: "Book deleted successfully" });
 }
